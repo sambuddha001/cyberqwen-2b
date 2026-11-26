@@ -7,8 +7,11 @@ set -e
 echo "[*] Checking local Ollama engine..."
 if ! curl -s http://localhost:11434/api/tags &> /dev/null; then
     echo "[!] Ollama is not active. Starting..."
-    sudo systemctl start ollama 2>/dev/null || ollama serve > /dev/null 2>&1 &
-    sleep 2
+    systemctl --user start cyber-ollama 2>/dev/null || (nohup ollama serve > /tmp/cyber_ollama.log 2>&1 &)
+    for _ in {1..10}; do
+        curl -s http://localhost:11434/api/tags &> /dev/null && break
+        sleep 0.5
+    done
 fi
 
 # Ensure cloudflared is installed

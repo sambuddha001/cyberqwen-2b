@@ -846,9 +846,14 @@ class WebUIHandler(BaseHTTPRequestHandler):
                     for line in resp:
                         self.wfile.write(line)
                         self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                return
             except Exception as e:
-                err_json = json.dumps({"response": f"\\n[!] Ollama Error: {str(e)}"})
-                self.wfile.write(f"{err_json}\\n".encode("utf-8"))
+                err_json = json.dumps({"response": f"\n[!] Ollama Error: {str(e)}"})
+                try:
+                    self.wfile.write(f"{err_json}\n".encode("utf-8"))
+                except (BrokenPipeError, ConnectionResetError):
+                    return
         else:
             self.send_response(404)
             self.end_headers()
